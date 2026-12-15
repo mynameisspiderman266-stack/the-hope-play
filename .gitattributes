@@ -1,0 +1,6 @@
+* -filter
+*.md text eol=lf
+*.yml text eol=lf
+WebGL/** -text -filter
+.gitignore text eol=lf
+.gitattributes text eol=lf

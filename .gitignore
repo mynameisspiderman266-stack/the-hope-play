@@ -1,0 +1,17 @@
+# Local editor and runner state
+.game-builder/
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+# Keep desktop, Unity and local archive files out of the Pages repository
+*.zip
+*.exe
+*.pdb
+*.unity
+*.cs
+*.meta
+/Assets/
+/Library/
+/Packages/
+/ProjectSettings/

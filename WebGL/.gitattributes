@@ -1,0 +1,2 @@
+# Preserve compiled bytes and disable LFS filtering.
+* -text -filter
