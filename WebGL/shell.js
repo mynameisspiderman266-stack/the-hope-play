@@ -21,9 +21,9 @@
   let instance;
   let progress = 0;
   const config = {
-    dataUrl: 'Build/TheHope.data.unityweb?v=80911a2b01ea5575',
-    frameworkUrl: 'Build/TheHope.framework.js.unityweb?v=ef36ef196369645b',
-    codeUrl: 'Build/TheHope.wasm.unityweb?v=60169cb8f1ccf68d',
+    dataUrl: 'Build/TheHope.data.unityweb?v=ad17d32198651d4a',
+    frameworkUrl: 'Build/TheHope.framework.js.unityweb?v=82ba1150950acd14',
+    codeUrl: 'Build/TheHope.wasm.unityweb?v=b9e652a491729323',
     streamingAssetsUrl: 'StreamingAssets',
     companyName: 'DefaultCompany',
     productName: 'TheHope',
