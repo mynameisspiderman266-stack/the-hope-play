@@ -21,13 +21,20 @@
   let instance;
   let progress = 0;
   const config = {
-    dataUrl: 'Build/TheHope.data.unityweb',
-    frameworkUrl: 'Build/TheHope.framework.js.unityweb',
-    codeUrl: 'Build/TheHope.wasm.unityweb',
+    dataUrl: 'Build/TheHope.data.unityweb?v=80911a2b01ea5575',
+    frameworkUrl: 'Build/TheHope.framework.js.unityweb?v=ef36ef196369645b',
+    codeUrl: 'Build/TheHope.wasm.unityweb?v=60169cb8f1ccf68d',
     streamingAssetsUrl: 'StreamingAssets',
     companyName: 'DefaultCompany',
     productName: 'TheHope',
     productVersion: '1.0',
+    // assemble.cjs fingerprints each build file separately. Only that exact
+    // content can be reused without a round trip, never rankings or saves.
+    cacheControl(url) {
+      if (/\.unityweb\?v=[0-9a-f]{16}$/.test(url)) return 'immutable';
+      if (/\.(unityweb|bundle)$/.test(url)) return 'must-revalidate';
+      return 'no-store';
+    },
     matchWebGLToCanvasSize: true,
     devicePixelRatio: 1,
     showBanner(message, type) {
@@ -166,13 +173,30 @@
 
   function launch() {
     state = 'loading';
+    // The Unity loader probes WebGL before starting the network requests. Start
+    // new downloads alongside that probe, but never re-fetch a warm UnityCache.
+    const bootstrap = [config.codeUrl, config.dataUrl, config.frameworkUrl];
+    const warmKey = 'thehope.boot:' + location.pathname;
+    try {
+      const previous = JSON.parse(localStorage.getItem(warmKey) || '[]');
+      for (const url of bootstrap) {
+        if (previous.includes(url)) continue;
+        const hint = document.createElement('link');
+        hint.rel = 'preload';
+        hint.as = 'fetch';
+        hint.crossOrigin = 'anonymous';
+        hint.href = url;
+        document.head.appendChild(hint);
+      }
+    } catch (_) { /* Private mode: the standard Unity loader still works. */ }
     const script = document.createElement('script');
-    script.src = 'Build/TheHope.loader.js';
+    script.src = 'Build/TheHope.loader.js?v=d7a3ee7acf704a81';
     script.onerror = fail;
     script.onload = async () => {
       try {
         instance = await window.createUnityInstance(canvas, config, report);
         if (state === 'error') return;
+        try { localStorage.setItem(warmKey, JSON.stringify(bootstrap)); } catch (_) {}
         state = 'ready';
         report(1);
         layout();
