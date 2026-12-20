@@ -1,3 +1,63 @@
+// Optional, anonymous WebGL counters for the published game. Never block startup or ranking.
+(() => {
+  'use strict';
+  if (location.origin !== 'https://mynameisspiderman266-stack.github.io' ||
+      !location.pathname.startsWith('/the-hope-play/') ||
+      navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
+  try {
+    const endpoint = 'https://wowraid-d7gt75wf652074500-1409440634.ap-shanghai.app.tcloudbase.com/thehope-insights-v1';
+    const random = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
+    const sid = random();
+    let visitor = random();
+    try {
+      const key = 'hope.visit.v1', value = JSON.parse(localStorage.getItem(key) || '{}');
+      if (/^[a-f0-9]{32}$/.test(value.id) && Date.now() - value.last < 90*86400000) visitor = value.id;
+      localStorage.setItem(key, JSON.stringify({id:visitor,last:Date.now()}));
+    } catch (_) { /* No storage. Count this tab only. */ }
+    const snap = {op:'record', sid, visitor, ready:false, failed:false, signup:false, seconds:0, tips:0, manual:0};
+    let liveFrom = null, elapsed = 0, serial = 0, current = null, last = '';
+    const post = (text, retry) => {
+      try {
+        fetch(endpoint, {method:'POST', body:text, credentials:'omit', referrerPolicy:'no-referrer',
+          keepalive:true, cache:'no-store'}).then(res => {
+          if (retry && (res.status >= 500 || res.status===429)) setTimeout(() => post(text,false),3200);
+        }).catch(() => { if(retry) setTimeout(() => post(text,false),3200); });
+      } catch (_) {}
+    };
+    function flush(leaving=false) {
+      if (liveFrom !== null) {
+        elapsed += Math.max(0,performance.now()-liveFrom);
+        liveFrom = null;
+      }
+      if (snap.ready && !document.hidden && !leaving) liveFrom = performance.now();
+      snap.seconds = Math.min(86400,Math.floor(elapsed/1000));
+      const text = JSON.stringify({...snap,play:current});
+      if (text===last) return;
+      last = text;
+      post(text,!leaving);
+    }
+    window.HopeMetric=(code,a,b,c)=>{
+      if (code==='ready') snap.ready=true;
+      else if (code==='error' && !snap.ready) snap.failed=true;
+      else if (code===1) {
+        snap.ready=true;
+        current={run:++serial, stage:a, hard:!!b, hero:c, result:0, seconds:0};
+      } else if (code===2 && current && !current.result) {
+        current.result=a; current.seconds=b;
+      } else if (code===3) { snap.ready=true; snap.signup=true; }
+      else if (code===4 && snap.tips<1000) { snap.tips++; if (a) snap.manual++; }
+      else return;
+      flush();
+    };
+    document.addEventListener('visibilitychange',()=>flush(document.hidden));
+    window.addEventListener('pagehide',()=>flush(true));
+    window.addEventListener('pageshow',e=>{if(e.persisted)flush();});
+    window.addEventListener('online',()=>{last='';flush();});
+    setInterval(()=>{if(snap.ready && !document.hidden)flush();},60000);
+    flush();
+  } catch (_) {}
+})();
+
 (() => {
   'use strict';
   const el = (id) => document.getElementById(id);
@@ -21,9 +81,9 @@
   let instance;
   let progress = 0;
   const config = {
-    dataUrl: 'Build/TheHope.data.unityweb?v=9f8a034cb6d18ba0',
-    frameworkUrl: 'Build/TheHope.framework.js.unityweb?v=07e70e516239c791',
-    codeUrl: 'Build/TheHope.wasm.unityweb?v=9f346e209e14664f',
+    dataUrl: 'Build/TheHope.data.unityweb?v=ddd1df729d59104d',
+    frameworkUrl: 'Build/TheHope.framework.js.unityweb?v=e819ac16110e53ef',
+    codeUrl: 'Build/TheHope.wasm.unityweb?v=f1150b9fb14c1e04',
     streamingAssetsUrl: 'StreamingAssets',
     companyName: 'DefaultCompany',
     productName: 'TheHope',
@@ -151,6 +211,7 @@
   function fail(error) {
     if (state === 'error') return;
     state = 'error';
+    if (window.HopeMetric) window.HopeMetric('error');
     console.error(error);
     const detail = String(error);
     el('reason').textContent = location.protocol === 'file:' ?
@@ -198,6 +259,7 @@
         if (state === 'error') return;
         try { localStorage.setItem(warmKey, JSON.stringify(bootstrap)); } catch (_) {}
         state = 'ready';
+        if (window.HopeMetric) window.HopeMetric('ready');
         report(1);
         layout();
         if (!bounds.portrait) canvas.focus({preventScroll: true});
