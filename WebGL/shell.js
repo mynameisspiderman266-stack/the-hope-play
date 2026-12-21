@@ -60,6 +60,7 @@
 
 (() => {
   'use strict';
+  const t = (zh, en) => window.HopeEnglish ? en : zh;
   const el = (id) => document.getElementById(id);
   const stage = el('unity-container');
   const canvas = el('unity-canvas');
@@ -81,9 +82,9 @@
   let instance;
   let progress = 0;
   const config = {
-    dataUrl: 'Build/TheHope.data.unityweb?v=ddd1df729d59104d',
-    frameworkUrl: 'Build/TheHope.framework.js.unityweb?v=e819ac16110e53ef',
-    codeUrl: 'Build/TheHope.wasm.unityweb?v=f1150b9fb14c1e04',
+    dataUrl: 'Build/TheHope.data.unityweb?v=068960054f74e94e',
+    frameworkUrl: 'Build/TheHope.framework.js.unityweb?v=f11c7479bfae25e4',
+    codeUrl: 'Build/TheHope.wasm.unityweb?v=4a80b31319d1935d',
     streamingAssetsUrl: 'StreamingAssets',
     companyName: 'DefaultCompany',
     productName: 'TheHope',
@@ -107,7 +108,7 @@
     const active = inFull();
     fullscreen.hidden = !atMenu || state !== 'ready' || bounds.portrait ||
       (!active && (!canEnter || standalone));
-    const label = active ? '退出全屏' : '进入全屏';
+    const label = active ? t('退出全屏','Exit full screen') : t('进入全屏','Enter full screen');
     fullscreen.title = label;
     fullscreen.setAttribute('aria-label', label);
     fullscreen.setAttribute('aria-pressed', String(active));
@@ -190,7 +191,7 @@
       }
     } catch (error) {
       // An embedded browser can deny fullscreen. The viewport layout still works.
-      console.warn('浏览器未允许全屏', error);
+      console.warn(t('浏览器未允许全屏','Full screen was blocked'), error);
     }
     canvas.focus({preventScroll: true});
     settle();
@@ -215,9 +216,9 @@
     console.error(error);
     const detail = String(error);
     el('reason').textContent = location.protocol === 'file:' ?
-      '请通过试玩网址打开游戏' : /WebGL [12]|WebGL .*support|WebAssembly .*support/i.test(detail) ?
-      '请使用支持 WebGL 2 的浏览器打开' : /memory|allocate/i.test(detail) ?
-      '内存不足，请关闭其他标签页后重试' : '加载中断，请检查网络后重试';
+      t('请通过试玩网址打开游戏','Open the game from its web address.') : /WebGL [12]|WebGL .*support|WebAssembly .*support/i.test(detail) ?
+      t('请使用支持 WebGL 2 的浏览器打开','Use a browser that supports WebGL 2.') : /memory|allocate/i.test(detail) ?
+      t('内存不足，请关闭其他标签页后重试','Out of memory. Close other tabs and try again.') : t('加载中断，请检查网络后重试','Check your connection and try again.');
     updateOverlay();
   }
 
@@ -226,7 +227,7 @@
     const percent = Math.max(progress, Math.min(state === 'ready' ? 100 : 99, Math.floor(value * 100)));
     if (percent === progress) return;
     progress = percent;
-    el('phase').textContent = percent >= 90 ? '正在进入营地' : '正在装载行囊';
+    el('phase').textContent = percent >= 90 ? t('正在进入营地','Entering camp') : t('正在装载行囊','Packing gear');
     el('percent').textContent = percent + '%';
     el('meter').setAttribute('aria-valuenow', String(percent));
     el('meter').firstElementChild.style.transform = 'scaleX(' + percent / 100 + ')';
@@ -271,7 +272,21 @@
   }
 
   el('install-tip').hidden = !apple || standalone;
-  if (!coarse) el('turn-text').textContent = '请将窗口调整为横向';
+  function refreshLabels() {
+    stage.setAttribute('aria-label',document.title);
+    canvas.setAttribute('aria-label',document.title + t(' 游戏',' game'));
+    el('game-name').textContent = document.title;
+    el('meter').setAttribute('aria-label',t('游戏加载进度','Loading progress'));
+    el('phase').textContent = t('正在准备远征','Getting ready');
+    el('retry').textContent = t('重新加载','Try again');
+    el('turn-text').textContent = coarse ? t('请将设备横放','Turn your device sideways') :
+        t('请将窗口调整为横向','Make the window wider than it is tall');
+    el('install-tip').innerHTML = t('想要全屏游玩？在 Safari 中轻点<br>“分享” → “添加到主屏幕”',
+        'For full screen in Safari, tap Share<br>then Add to Home Screen.');
+    updateButton();
+  }
+  window.addEventListener('hope-language',refreshLabels);
+  refreshLabels();
   el('retry').addEventListener('click', () => location.reload());
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   layout();

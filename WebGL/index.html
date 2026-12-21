@@ -7,17 +7,48 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="The Hope">
-  <title>The Hope</title>
+  <meta name="apple-mobile-web-app-title" content="希望之旅">
+  <title>希望之旅</title>
+  <script>
+    (() => {
+      const preference = 'hope.language.v1';
+      const supported = value => /^(zh|en)(?:[-_]|$)/i.exec(value || '')?.[1].toLowerCase();
+      const requested = supported(new URLSearchParams(location.search).get('lang'));
+      let previous;
+      try { previous = supported(localStorage.getItem(preference)); } catch {}
+      const lang = requested || previous || supported(navigator.languages?.[0] || navigator.language) || 'en';
+      const manifest = document.createElement('link');
+      manifest.rel = 'manifest';
+      function setLanguage(english, manual) {
+        const code = english ? 'en' : 'zh';
+        window.HopeEnglish = english;
+        document.documentElement.lang = english ? 'en' : 'zh-Hans';
+        document.title = english ? 'The HOPE' : '希望之旅';
+        document.querySelector('meta[name="apple-mobile-web-app-title"]').content = document.title;
+        manifest.href = english ? 'manifest-en.webmanifest' : 'manifest.webmanifest';
+        if (manual || requested) {
+          try { localStorage.setItem(preference, code); } catch {}
+        }
+        if (manual) {
+          const url = new URL(location.href);
+          url.searchParams.set('lang',code);
+          try { history.replaceState(history.state,'',url); } catch {}
+          window.dispatchEvent(new Event('hope-language'));
+        }
+      }
+      window.HopeSetLanguage = english => setLanguage(english,true);
+      setLanguage(lang === 'en',false);
+      document.head.append(manifest);
+    })();
+  </script>
   <link rel="icon" type="image/png" href="icons/favicon.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="shell.css?v=9c6ad90fa7cfd31f">
-  <script defer src="shell.js?v=cbdb4828312a1b8a"></script>
+  <link rel="stylesheet" href="shell.css?v=58d089a27314c076">
+  <script defer src="shell.js?v=9dee54c644df63ea"></script>
 </head>
 <body>
-  <main id="unity-container" aria-label="The Hope">
-    <canvas id="unity-canvas" width="960" height="540" tabindex="0" aria-label="The Hope 游戏"></canvas>
+  <main id="unity-container" aria-label="希望之旅">
+    <canvas id="unity-canvas" width="960" height="540" tabindex="0" aria-label="希望之旅 游戏"></canvas>
     <div id="safe-probe" aria-hidden="true"></div>
 
     <section id="curtain">
@@ -25,10 +56,10 @@
         <img src="icons/icon-192.png" width="96" height="96" alt="">
         <i></i><i></i><i></i><i></i>
       </div>
-      <h1 lang="en">The Hope</h1>
+      <h1 id="game-name"></h1>
       <div id="loading">
         <div id="meter" role="progressbar" aria-label="游戏加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
-        <div class="caption"><span id="phase">正在准备远征</span><span id="percent">0%</span></div>
+        <div class="caption"><span id="phase"></span><span id="percent">0%</span></div>
       </div>
       <div id="turn" hidden role="status">
         <div class="phone" aria-hidden="true"></div>
@@ -39,7 +70,7 @@
         <p id="reason"></p>
         <button type="button" id="retry">重新加载</button>
       </div>
-      <noscript>请在浏览器中启用 JavaScript 后重试。</noscript>
+      <noscript>Enable JavaScript to play.<br>请在浏览器中启用 JavaScript 后重试。</noscript>
     </section>
     <button type="button" id="fullscreen" hidden title="进入全屏" aria-label="进入全屏" aria-pressed="false"></button>
   </main>

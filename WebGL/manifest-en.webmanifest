@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "The HOPE",
+  "short_name": "The HOPE",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#09192f",
+  "theme_color": "#09192f",
+  "icons": [
+    { "src": "icons/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "icons/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}
