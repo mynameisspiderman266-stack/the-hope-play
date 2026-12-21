@@ -6,7 +6,7 @@
 
 选择一名英雄，穿过晨曦森林、落日荒原、霜白雪境和余烬火山。普攻自动释放，左手移动，右手拖动技能瞄准。普通关卡撑过最后一波后，跟随箭头进入金圈，连续停留 3 秒即可撤离。首领关拾取金晶破盾，击败首领即可通关。
 
-横屏游玩。取名页和大厅左上角可以切换语言。存档保存在当前设备的浏览器里，清除网站数据会丢失本机进度。
+横屏游玩。点击大厅右上角的齿轮，在设置中切换语言。存档保存在当前设备的浏览器里，清除网站数据会丢失本机进度。
 
 ## English
 
@@ -14,7 +14,7 @@ Choose a hero and fight through Dawnwood, the Dusk Sands, the Frostfields and As
 
 After the last wave, follow the arrow to the gold ring. Stay inside for 3 seconds to escape. In boss stages, collect gold crystals to break the shield and defeat the boss to win.
 
-Play in landscape. Switch languages in the top left when choosing a name or in the lobby. Progress is saved in this browser on this device. Clearing site data removes your local save.
+Play in landscape. Tap the gear in the top right of the lobby to switch languages. Progress is saved in this browser on this device. Clearing site data removes your local save.
 
 ## WebGL
 
